@@ -448,14 +448,21 @@ export async function searchMemoryWithAgent(
       })
       .join("\n\n");
 
-    const invalidFactsText = invalidFacts
-      .map((fact: any, index: number) => {
-        return `### Invalid facts ${index + 1}\n**UUID**: ${fact.factUuid}\n**InvalidAt**: ${new Date(fact.invalidAt).toLocaleString()}\n${fact.fact}`;
-      })
-      .join("\n\n");
+    const invalidFactsText =
+      invalidFacts.length > 0
+        ? "\n\n## Invalidated Facts (no longer current)\n" +
+          invalidFacts
+            .map((fact: any) => {
+              const invalidDate = new Date(
+                fact.invalidAt,
+              ).toLocaleDateString();
+              return `- ~~${fact.fact}~~ _(invalidated ${invalidDate})_`;
+            })
+            .join("\n")
+        : "";
 
     const finalText =
-      `${entityText}${voiceAspectsText}${invalidFactsText}${episodeText}\n\n${factsText}`.trim();
+      `${entityText}${voiceAspectsText}${episodeText}\n\n${factsText}${invalidFactsText}`.trim();
 
     const hasContent =
       episodeText ||
